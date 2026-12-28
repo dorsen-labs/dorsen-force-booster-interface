@@ -13,16 +13,6 @@ import type {
  * Required endpoints are documented in README.md.
  */
 
-export const DEMO_USER = {
-  name: "Alex Kim",
-  initials: "AK",
-  memberId: "DF-884219",
-  wallet: "0x7A3f9c42b18E5d6C0aF1b2D4e8C7a93B5f6E9F42",
-  network: "BNB Smart Chain",
-  networkShort: "BSC",
-  tier: "Gold Member",
-};
-
 export const OVERVIEW = {
   totalIncome: 24860,
   activeIds: 3,

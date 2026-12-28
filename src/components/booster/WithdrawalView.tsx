@@ -5,8 +5,9 @@ import { Modal } from "@/components/ui/Modal";
 import { SectionHeader } from "@/components/ui/PageHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/Toast";
-import { DEMO_USER, OVERVIEW, WITHDRAWALS } from "@/lib/mock-data";
+import { OVERVIEW, WITHDRAWALS } from "@/lib/mock-data";
 import { cn, formatDate, formatMoney, shortAddress } from "@/lib/utils";
+import { useAppKitAccount } from "@reown/appkit/react";
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -30,9 +31,11 @@ const MIN_AMOUNT = 10;
 
 export function WithdrawalView() {
   const { notify } = useToast();
+  const { address: connectedAddress, isConnected } = useAppKitAccount();
   const [amount, setAmount] = useState("");
   const [token, setToken] = useState<"USDT" | "BUSD">("USDT");
-  const [address, setAddress] = useState(DEMO_USER.wallet);
+  const [customAddress, setCustomAddress] = useState<string | null>(null);
+  const address = customAddress ?? connectedAddress ?? "";
   const [attempted, setAttempted] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -184,14 +187,20 @@ export function WithdrawalView() {
             <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-black/40 px-3.5 py-2.5">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-purple-700 text-[10px] font-bold text-white">
-                  AK
+                  {connectedAddress ? connectedAddress.slice(2, 4).toUpperCase() : "DF"}
                 </span>
                 <div>
                   <p className="text-[10px] text-white/35">Payout wallet</p>
-                  <p className="font-mono text-[11px] text-white">{shortAddress(DEMO_USER.wallet, 8, 6)}</p>
+                  <p className="font-mono text-[11px] text-white">
+                    {isConnected && connectedAddress
+                      ? shortAddress(connectedAddress, 8, 6)
+                      : "Not connected"}
+                  </p>
                 </div>
               </div>
-              <CopyButton value={DEMO_USER.wallet} label="Payout wallet copied" />
+              {connectedAddress && (
+                <CopyButton value={connectedAddress} label="Payout wallet copied" />
+              )}
             </div>
 
             <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-purple-600/30 bg-purple-700/[0.08] px-3.5 py-3">
@@ -321,7 +330,7 @@ export function WithdrawalView() {
                 <input
                   id="withdraw-address"
                   value={address}
-                  onChange={(event) => setAddress(event.target.value)}
+                  onChange={(event) => setCustomAddress(event.target.value)}
                   placeholder="0x…"
                   spellCheck={false}
                   className="min-w-0 flex-1 bg-transparent font-mono text-[11px] text-white outline-none placeholder:text-white/20"
@@ -412,7 +421,11 @@ export function WithdrawalView() {
           <SummaryRow label="Withdrawal amount" value={formatMoney(numeric)} />
           <SummaryRow label="Network fee (1%)" value={`− ${formatMoney(fee)}`} />
           <SummaryRow label="Destination" value={shortAddress(address, 10, 8)} mono />
-          <SummaryRow label="Payout wallet" value={DEMO_USER.name} />
+          <SummaryRow
+            label="Payout wallet"
+            value={connectedAddress ? shortAddress(connectedAddress, 8, 6) : "Not connected"}
+            mono={Boolean(connectedAddress)}
+          />
         </div>
 
         <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-purple-600/30 bg-purple-700/[0.08] px-3.5 py-3">

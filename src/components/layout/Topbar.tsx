@@ -1,25 +1,20 @@
 "use client";
 
 import { NAV_ITEMS } from "@/components/layout/Sidebar";
-import { WalletMenu } from "@/components/wallet/WalletMenu";
-import { useToast } from "@/components/ui/Toast";
+import { ConnectWallet } from "@/components/wallet/ConnectWallet";
+import { shortAddress } from "@/lib/utils";
 import type { ViewKey } from "@/lib/types";
-import { Bell, Menu ,ArrowUpRight} from "lucide-react";
+import { useAppKitAccount } from "@reown/appkit/react";
+import { ArrowUpRight, Menu } from "lucide-react";
 
 export function Topbar({
   view,
-  connected,
   onMenu,
-  onConnect,
-  onDisconnect,
 }: {
   view: ViewKey;
-  connected: boolean;
   onMenu: () => void;
-  onConnect: () => void;
-  onDisconnect: () => void;
 }) {
-  const { notify } = useToast();
+  const { address, isConnected } = useAppKitAccount();
   const current = NAV_ITEMS.find((item) => item.key === view) ?? NAV_ITEMS[0];
 
   return (
@@ -40,7 +35,10 @@ export function Topbar({
             <span className="hidden text-cyan-400 sm:inline">— the wealth machine</span>
           </p>
           <p className="mt-1 truncate text-[11px] uppercase tracking-[0.14em] text-white/40">
-            {current.label} <span className="hidden sm:inline">· Alex Kim · DF-884219</span>
+            {current.label}{" "}
+            <span className="hidden sm:inline">
+              · {isConnected && address ? shortAddress(address) : "Wallet not connected"}
+            </span>
           </p>
         </div>
 
@@ -65,7 +63,7 @@ export function Topbar({
             <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(0,213,245,0.9)]" />
           </button> */}
 
-          <WalletMenu connected={connected} onConnect={onConnect} onDisconnect={onDisconnect} />
+          <ConnectWallet />
         </div>
       </div>
     </header>

@@ -11,7 +11,6 @@ import { TransactionModal } from "@/components/booster/TransactionModal";
 import { WithdrawalsView } from "@/components/booster/WithdrawalsView";
 import { MobileBottomNav, MobileSidebar, NAV_ITEMS, Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
-import { WalletModal } from "@/components/wallet/WalletModal";
 import { useToast } from "@/components/ui/Toast";
 import type { BoosterPosition, IncomeTransaction, TreeNodeData, ViewKey } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
@@ -21,8 +20,6 @@ export function BoosterApp() {
   const { notify } = useToast();
   const [view, setView] = useState<ViewKey>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [walletConnected, setWalletConnected] = useState(true);
-  const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [howItWorksOpen, setHowItWorksOpen] = useState(false);
   const [position, setPosition] = useState<BoosterPosition | null>(null);
   const [member, setMember] = useState<{ node: TreeNodeData; positionId: string } | null>(null);
@@ -65,16 +62,7 @@ export function BoosterApp() {
       />
 
       <div className="lg:pl-64">
-        <Topbar
-          view={view}
-          connected={walletConnected}
-          onMenu={() => setMobileOpen(true)}
-          onConnect={() => setWalletModalOpen(true)}
-          onDisconnect={() => {
-            setWalletConnected(false);
-            notify("Wallet disconnected from the UI preview.", "info");
-          }}
-        />
+        <Topbar view={view} onMenu={() => setMobileOpen(true)} />
 
         <main className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-6 sm:px-6 sm:pt-7 lg:px-8 lg:pb-10">
           <AnimatePresence mode="wait" initial={false}>
@@ -142,11 +130,6 @@ export function BoosterApp() {
       />
       <TransactionModal transaction={transaction} onClose={() => setTransaction(null)} />
       <HowItWorksModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
-      <WalletModal
-        open={walletModalOpen}
-        onClose={() => setWalletModalOpen(false)}
-        onConnect={() => setWalletConnected(true)}
-      />
     </div>
   );
 }
