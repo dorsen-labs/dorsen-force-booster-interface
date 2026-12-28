@@ -75,8 +75,8 @@ export function LiveMatrixView({
               className={cn(
                 "flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition",
                 activeSlot?.id === slot.id
-                  ? "df-pill-active border-white/20 text-white"
-                  : "border-white/12 bg-black text-white/60 hover:border-cyan-400/50 hover:text-white",
+                  ? "df-pill-active border-[#ffe58f]/80 text-[#191002]"
+                  : "border-white/12 bg-[#0c0a18] text-white/70 hover:border-[#f5c852]/55 hover:text-white",
               )}
             >
               <Layers3 className="h-3.5 w-3.5" />
@@ -120,7 +120,21 @@ export function LiveMatrixView({
 
       {/* Main Matrix Panel */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <section className="rounded-[28px] border border-cyan-500/65 bg-black p-5 md:p-7 xl:col-span-8">
+        <section className="luxury-card overflow-hidden rounded-[28px] p-5 md:p-7 xl:col-span-8">
+          <div
+            className="pointer-events-none absolute inset-0 rounded-[28px] bg-cover bg-bottom opacity-55"
+            style={{ backgroundImage: "url('/images/matrix-mountains.jpg')" }}
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute inset-0 rounded-[28px]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(12,9,24,0.86) 0%, rgba(12,9,24,0.45) 55%, rgba(9,7,18,0.88) 100%)",
+            }}
+            aria-hidden
+          />
+          <div className="relative">
           <SectionHeader
             title={
               currentPosId
@@ -155,12 +169,13 @@ export function LiveMatrixView({
             onSelectPosition={(id) => setOverridePosId(id)}
             className="mt-4"
           />
+          </div>
         </section>
 
         {/* FIFO Queue State */}
         <section className="space-y-4 xl:col-span-4">
           {activeSlot && (
-            <div className="rounded-[28px] border border-[#311745] bg-black p-5">
+            <div className="luxury-card rounded-[28px] p-5">
               <SectionHeader
                 title="FIFO Queue State"
                 subtitle={`Slot #${activeSlot.id} live pointers`}
@@ -202,7 +217,7 @@ export function LiveMatrixView({
       </div>
 
       {/* Referral Upline & Downline Tree */}
-      <section className="rounded-[28px] border border-[#311745] bg-black p-5 sm:p-6">
+      <section className="luxury-card rounded-[28px] p-5 sm:p-6">
         <SectionHeader
           title="Referral Tree (Booster Internal)"
           subtitle="Live upline chain & level-wise downline addresses from getReferralUplineTree / getDownlineReferralAtLevel"

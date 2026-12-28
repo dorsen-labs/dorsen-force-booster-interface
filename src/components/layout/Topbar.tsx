@@ -24,23 +24,25 @@ export function Topbar({
   const current = NAV_ITEMS.find((item) => item.key === view) ?? NAV_ITEMS[0];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#311745] bg-black/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-[#f5c852]/18 bg-[#080711]/85 backdrop-blur-xl">
       <div className="flex min-h-[74px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={onMenu}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#311745] text-white/80 transition hover:border-cyan-400/60 hover:text-white lg:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#f5c852]/30 text-white/85 transition hover:border-[#f5c852] hover:text-white lg:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" strokeWidth={1.8} />
         </button>
 
         <div className="min-w-0">
-          <p className="truncate text-[12px] uppercase leading-tight tracking-[0.03em] text-white sm:text-[15px]">
-            Welcome to the Dorsen Force{" "}
-            <span className="hidden text-cyan-400 sm:inline">— the wealth machine</span>
+          <p className="truncate text-[12px] uppercase leading-tight tracking-[0.06em] text-white sm:text-[15px]">
+            Welcome to the Dorsen Force Booster{" "}
+            <span className="text-gold-gradient hidden font-bold sm:inline">
+              — The Wealth Machine
+            </span>
           </p>
-          <p className="mt-1 truncate text-[11px] uppercase tracking-[0.14em] text-white/40">
+          <p className="mt-1 truncate text-[11px] uppercase tracking-[0.14em] text-white/45">
             {current.label}{" "}
             <span className="hidden sm:inline">
               · {isConnected && address ? shortAddress(address) : "Wallet not connected"}

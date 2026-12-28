@@ -22,7 +22,7 @@ export function ConnectWallet() {
   }
 
   return (
-    <div className="flex h-10 items-center rounded-full border border-white/12 bg-black px-1">
+    <div className="flex h-10 items-center rounded-full border border-[#f5c852]/35 bg-[#120e24]/90 px-1 shadow-[0_4px_20px_-8px_rgba(139,61,255,0.5)]">
       <appkit-account-button balance="hide" />
     </div>
   );

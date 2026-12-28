@@ -111,7 +111,7 @@ export function LiveClaimsView({
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-[22px] border border-[#311745] bg-black p-4"
+                className="luxury-kpi-card rounded-[22px] p-4"
               >
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
                   {item.label}
@@ -124,7 +124,7 @@ export function LiveClaimsView({
           </div>
 
           {/* 1. Slot-wise Cycle Reward Claims */}
-          <section className="rounded-[28px] border border-cyan-500/45 bg-black p-5 sm:p-6">
+          <section className="luxury-card rounded-[28px] p-5 sm:p-6">
             <SectionHeader
               title="Cycle Reward Claims (FIFO per Slot)"
               subtitle="Each completed 2×1 cycle can be claimed using claimCycleCompletedEarning(slotId)"
@@ -227,7 +227,7 @@ export function LiveClaimsView({
           </section>
 
           {/* 2. Level-wise Referral Reward Claims */}
-          <section className="rounded-[28px] border border-[#4b1e78] bg-black p-5 sm:p-6">
+          <section className="luxury-card-purple rounded-[28px] p-5 sm:p-6">
             <SectionHeader
               title="Referral Reward Claims (Level-wise)"
               subtitle="20% treasury fee applies when claiming referral rewards (net payout = 80%)"

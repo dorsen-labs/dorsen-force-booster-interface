@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#06050c",
   width: "device-width",
   initialScale: 1,
 };
@@ -32,7 +32,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-black">
+      <body className="min-h-full bg-[#06050c]">
         <div className="app-backdrop" aria-hidden />
         <ContextProvider cookies={cookies}>{children}</ContextProvider>
       </body>

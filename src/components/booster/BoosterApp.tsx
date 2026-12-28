@@ -157,16 +157,16 @@ export function BoosterApp() {
             </motion.div>
           </AnimatePresence>
 
-          <footer className="mt-8 flex flex-col gap-2 border-t border-white/10 pt-4 text-[10px] uppercase tracking-[0.1em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
+          <footer className="mt-8 flex flex-col gap-2 border-t border-[#f5c852]/18 pt-4 text-[10px] uppercase tracking-[0.12em] text-white/40 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-1.5">
-              <span className="h-1 w-1 rounded-full bg-[#00d5a0]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#00d5a0] shadow-[0_0_8px_rgba(0,213,160,0.8)]" />
               Dorsen Force · 2×1 Booster Protocol (Polygon Amoy)
             </p>
             <a
               href={explorerAddressUrl(BOOSTER_ADDRESS)}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-cyan-400/80 hover:text-cyan-300"
+              className="font-mono text-[#ffe58f]/85 hover:text-[#ffe58f]"
             >
               {BOOSTER_ADDRESS}
             </a>

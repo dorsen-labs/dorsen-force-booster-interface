@@ -102,7 +102,7 @@ export function OwnerAdminView({
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Create Slot */}
-        <section className="rounded-[28px] border border-cyan-500/45 bg-black p-5 sm:p-6 xl:col-span-7">
+        <section className="luxury-card rounded-[28px] p-5 sm:p-6 xl:col-span-7">
           <SectionHeader
             title="Create New Slot"
             subtitle="Deploy a fresh 2×1 slot with custom fees and referral levels"
@@ -235,7 +235,7 @@ export function OwnerAdminView({
 
         {/* Slot Toggle + Treasury Transfer */}
         <div className="space-y-5 xl:col-span-5">
-          <section className="rounded-[28px] border border-[#311745] bg-black p-5">
+          <section className="luxury-card rounded-[28px] p-5">
             <SectionHeader title="Toggle Slot Status" subtitle="Pause or activate an existing slot" />
             <div className="mt-4 space-y-3">
               <select
@@ -277,7 +277,7 @@ export function OwnerAdminView({
             </div>
           </section>
 
-          <section className="rounded-[28px] border border-[#311745] bg-black p-5">
+          <section className="luxury-card rounded-[28px] p-5">
             <SectionHeader
               title="Contract USDT Transfer"
               subtitle={`Balance: ${formatUsdt(stats?.contractUsdtBalance)} USDT`}

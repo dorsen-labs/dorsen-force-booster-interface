@@ -62,7 +62,7 @@ export function LiveHistoryView({
           return (
             <div
               key={kpi.label}
-              className="flex items-center justify-between rounded-[22px] border border-[#311745] bg-black p-4"
+              className="luxury-kpi-card flex items-center justify-between rounded-[22px] p-4"
             >
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
@@ -80,7 +80,7 @@ export function LiveHistoryView({
         })}
       </div>
 
-      <section className="rounded-[28px] border border-[#311745] bg-black p-5 sm:p-6">
+      <section className="luxury-card rounded-[28px] p-5 sm:p-6">
         <SectionHeader
           title="Transaction history"
           subtitle={`${filtered.length} on-chain claim record${filtered.length === 1 ? "" : "s"}`}

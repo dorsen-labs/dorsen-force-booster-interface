@@ -4,6 +4,7 @@ export type ViewKey =
   | "positions"
   | "history"
   | "withdrawals"
+  | "how-it-works"
   | "admin";
 
 export interface ReferralRewardPercentage {

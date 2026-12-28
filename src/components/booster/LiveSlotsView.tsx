@@ -104,7 +104,7 @@ export function LiveSlotsView({
       )}
 
       {/* Position Ledger */}
-      <section className="rounded-[28px] border border-[#311745] bg-black p-5 sm:p-6">
+      <section className="luxury-card rounded-[28px] p-5 sm:p-6">
         <SectionHeader
           title="My position history"
           subtitle={`${filtered.length} position${filtered.length === 1 ? "" : "s"} shown`}

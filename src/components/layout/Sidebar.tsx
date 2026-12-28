@@ -1,9 +1,10 @@
 "use client";
 
 import { DorsenForceLogo } from "@/components/brand/DorsenForceLogo";
-import { explorerAddressUrl, BOOSTER_ADDRESS } from "@/config/contracts";
-import { cn } from "@/lib/utils";
+import { BOOSTER_ADDRESS, explorerAddressUrl } from "@/config/contracts";
 import type { ViewKey } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
   ExternalLink,
@@ -15,7 +16,6 @@ import {
   WalletCards,
   X,
 } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 
 export interface NavItem {
   key: ViewKey;
@@ -63,24 +63,44 @@ function SidebarContent({
   const items = isOwner ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="relative mt-3 flex shrink-0 items-start justify-center pb-8">
+    <div className="relative flex h-full flex-col">
+      {/* Golden Crown Artwork at Sidebar Bottom */}
+      <div
+        className="pointer-events-none absolute -bottom-5 -left-5 -right-5 h-72 overflow-hidden"
+        aria-hidden
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/sidebar-crown.jpg"
+          alt=""
+          className="h-full w-full object-cover object-bottom opacity-85"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, #07060d 0%, rgba(7,6,13,0.45) 36%, rgba(7,6,13,0.08) 72%, rgba(7,6,13,0.35) 100%)",
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 mt-1 flex shrink-0 items-start justify-center pb-6">
         <a href="#dashboard" onClick={() => onNavigate("dashboard")} aria-label="Dorsen Force home">
-          <DorsenForceLogo priority className="w-36" />
+          <DorsenForceLogo priority />
         </a>
         {mobile && (
           <button
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/70 transition hover:border-cyan-400/50 hover:text-white"
+            className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full border border-[#f5c852]/30 text-white/75 transition hover:border-[#f5c852] hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         )}
       </div>
 
-      <nav className="space-y-2.5" aria-label="Booster Income">
+      <nav className="relative z-10 space-y-2" aria-label="Booster Income">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.key;
@@ -95,13 +115,15 @@ function SidebarContent({
               className={cn("df-nav-link w-full text-left", isActive && "df-nav-link-active")}
               aria-current={isActive ? "page" : undefined}
             >
-              <Icon className="h-5 w-5 shrink-0" strokeWidth={1.8} />
+              <Icon className="h-5 w-5 shrink-0" strokeWidth={isActive ? 2.1 : 1.8} />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.badge && (
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[10px] font-bold leading-none",
-                    isActive ? "bg-white/20 text-white" : "bg-white/[0.07] text-white/60",
+                    isActive
+                      ? "bg-[#191002]/20 text-[#191002]"
+                      : "border border-white/10 bg-white/[0.06] text-white/65",
                   )}
                 >
                   {item.badge}
@@ -124,33 +146,36 @@ function SidebarContent({
         </button>
       </nav>
 
-      <div className="mt-8">
+      <div className="relative z-10 mt-6">
         <a
           href={explorerAddressUrl(BOOSTER_ADDRESS)}
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full rounded-3xl border border-purple-700/60 bg-black p-4 text-left shadow-[0_0_30px_rgba(123,25,216,0.16)] transition hover:border-cyan-400/50"
+          className="luxury-card block w-full rounded-3xl p-4 text-left transition hover:-translate-y-0.5"
         >
           <div className="flex items-center justify-between">
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/35">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/45">
               Live contract
             </p>
-            <ExternalLink className="h-3.5 w-3.5 text-white/40" />
+            <ExternalLink className="h-3.5 w-3.5 text-[#f5c852]/80" />
           </div>
-          <h3 className="mt-1 text-xl font-bold leading-tight text-cyan-400">Polygon Amoy</h3>
+          <h3 className="text-gold-gradient mt-1 text-xl font-bold leading-tight">Polygon Amoy</h3>
           <div className="mt-2 space-y-1 text-[13px] leading-snug">
             <p className="text-white tabular">
               {totalSlots} Slot{totalSlots === 1 ? "" : "s"} · {totalPositions} Position
               {totalPositions === 1 ? "" : "s"}
             </p>
-            <p className="font-mono text-[11px] text-white/40">0xb00f…13a0</p>
+            <p className="font-mono text-[11px] text-white/45">0xb00f…13a0</p>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#8cffe1]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#00d5a0]" />
+          <p className="mt-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8cffe1]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#00d5a0] shadow-[0_0_8px_rgba(0,213,160,0.9)]" />
             Verified on PolygonScan
           </p>
         </a>
       </div>
+
+      {/* Spacer so crown artwork peeks cleanly at bottom */}
+      <div className="min-h-[150px] flex-1" aria-hidden />
     </div>
   );
 }
@@ -171,7 +196,7 @@ export function Sidebar({
   onHowItWorks: () => void;
 }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col overflow-y-auto border-r border-[#311745] bg-black p-5 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col overflow-x-hidden overflow-y-auto border-r border-[#f5c852]/20 bg-[#07060d] p-5 shadow-[10px_0_40px_-20px_rgba(0,0,0,0.9)] lg:flex">
       <SidebarContent
         active={active}
         isOwner={isOwner}
@@ -216,7 +241,7 @@ export function MobileSidebar({
             aria-hidden
           />
           <motion.aside
-            className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-y-auto border-r border-[#311745] bg-black p-5 shadow-[30px_0_80px_-40px_rgba(0,0,0,0.9)]"
+            className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-x-hidden overflow-y-auto border-r border-[#f5c852]/25 bg-[#07060d] p-5 shadow-[30px_0_80px_-40px_rgba(0,0,0,0.95)]"
             initial={{ x: -280 }}
             animate={{ x: 0 }}
             exit={{ x: -280 }}
@@ -251,7 +276,7 @@ export function MobileBottomNav({
 }) {
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#311745] bg-black/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#f5c852]/20 bg-[#07060d]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       aria-label="Quick navigation"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
@@ -265,7 +290,7 @@ export function MobileBottomNav({
               onClick={() => onNavigate(item.key)}
               className={cn(
                 "relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors",
-                isActive ? "text-white" : "text-white/55 hover:text-white",
+                isActive ? "text-[#ffe58f]" : "text-white/55 hover:text-white",
               )}
               aria-current={isActive ? "page" : undefined}
             >
@@ -275,7 +300,7 @@ export function MobileBottomNav({
                   isActive && "df-pill-active",
                 )}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.1 : 1.8} />
               </span>
               {item.shortLabel}
             </button>
