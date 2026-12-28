@@ -139,9 +139,16 @@ function SidebarContent({
             onHowItWorks();
             onClose?.();
           }}
-          className="df-nav-link w-full text-left"
+          className={cn(
+            "df-nav-link w-full text-left",
+            active === "how-it-works" && "df-nav-link-active",
+          )}
+          aria-current={active === "how-it-works" ? "page" : undefined}
         >
-          <BookOpen className="h-5 w-5 shrink-0" strokeWidth={1.8} />
+          <BookOpen
+            className="h-5 w-5 shrink-0"
+            strokeWidth={active === "how-it-works" ? 2.1 : 1.8}
+          />
           <span className="min-w-0 flex-1 truncate">How it works</span>
         </button>
       </nav>

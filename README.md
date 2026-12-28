@@ -43,7 +43,7 @@ bun run start
 | **Withdrawals** | Balance summary, validated withdrawal form, confirmation preview and payout history |
 
 Every tree node opens member details. Every position, transaction and cycle opens a detail dialog.
-The **How it works** explainer is available from the sidebar and page actions.
+The **How it works** guide opens as a full page view (`#how-it-works`) from the sidebar and page actions.
 
 ## Project structure
 

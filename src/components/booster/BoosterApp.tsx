@@ -1,6 +1,6 @@
 "use client";
 
-import { HowItWorksModal } from "@/components/booster/HowItWorksModal";
+import { HowItWorksView } from "@/components/booster/HowItWorksView";
 import { LiveClaimsView } from "@/components/booster/LiveClaimsView";
 import { LiveHistoryView } from "@/components/booster/LiveHistoryView";
 import { LiveMatrixView } from "@/components/booster/LiveMatrixView";
@@ -21,7 +21,6 @@ export function BoosterApp() {
   const { address } = useAppKitAccount();
   const [view, setView] = useState<ViewKey>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [howItWorksOpen, setHowItWorksOpen] = useState(false);
   const [selectedSlotId, setSelectedSlotId] = useState<number>(1);
   const [inspectPositionId, setInspectPositionId] = useState<bigint | null>(null);
 
@@ -44,7 +43,11 @@ export function BoosterApp() {
   useEffect(() => {
     const applyHash = () => {
       const key = window.location.hash.replace("#", "");
-      if (key === "admin" || NAV_ITEMS.some((item) => item.key === key)) {
+      if (
+        key === "admin" ||
+        key === "how-it-works" ||
+        NAV_ITEMS.some((item) => item.key === key)
+      ) {
         setView(key as ViewKey);
       }
     };
@@ -70,7 +73,7 @@ export function BoosterApp() {
         totalSlots={Number(stats?.totalSlots ?? 0n)}
         totalPositions={Number(stats?.totalPositions ?? 0n)}
         onNavigate={navigate}
-        onHowItWorks={() => setHowItWorksOpen(true)}
+        onHowItWorks={() => navigate("how-it-works")}
       />
       <MobileSidebar
         open={mobileOpen}
@@ -80,7 +83,7 @@ export function BoosterApp() {
         totalPositions={Number(stats?.totalPositions ?? 0n)}
         onClose={() => setMobileOpen(false)}
         onNavigate={navigate}
-        onHowItWorks={() => setHowItWorksOpen(true)}
+        onHowItWorks={() => navigate("how-it-works")}
       />
 
       <div className="lg:pl-64">
@@ -112,7 +115,7 @@ export function BoosterApp() {
                   loading={overview.isLoading}
                   onNavigate={navigate}
                   onInspectPosition={setInspectPositionId}
-                  onHowItWorks={() => setHowItWorksOpen(true)}
+                  onHowItWorks={() => navigate("how-it-works")}
                 />
               )}
               {view === "network" && (
@@ -135,7 +138,7 @@ export function BoosterApp() {
                   positionsBySlot={positionsBySlot}
                   userAddress={address}
                   onInspectPosition={setInspectPositionId}
-                  onHowItWorks={() => setHowItWorksOpen(true)}
+                  onHowItWorks={() => navigate("how-it-works")}
                 />
               )}
               {view === "history" && (
@@ -150,6 +153,9 @@ export function BoosterApp() {
                   dorsenForceUser={userQuery.data?.dorsenForceUser}
                   onInspectPosition={setInspectPositionId}
                 />
+              )}
+              {view === "how-it-works" && (
+                <HowItWorksView slots={slots} onNavigate={navigate} />
               )}
               {view === "admin" && isOwner && (
                 <OwnerAdminView stats={stats} slots={slots} />
@@ -182,7 +188,6 @@ export function BoosterApp() {
         onClose={() => setInspectPositionId(null)}
         onNavigatePosition={setInspectPositionId}
       />
-      <HowItWorksModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
     </div>
   );
 }

@@ -21,7 +21,10 @@ export function Topbar({
   const { switchNetwork } = useAppKitNetwork();
   const chainId = useChainId();
   const wrongNetwork = isConnected && chainId !== BOOSTER_CHAIN_ID;
-  const current = NAV_ITEMS.find((item) => item.key === view) ?? NAV_ITEMS[0];
+  const currentLabel =
+    view === "how-it-works"
+      ? "How it works"
+      : (NAV_ITEMS.find((item) => item.key === view) ?? NAV_ITEMS[0]).label;
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#f5c852]/18 bg-[#080711]/85 backdrop-blur-xl">
@@ -43,7 +46,7 @@ export function Topbar({
             </span>
           </p>
           <p className="mt-1 truncate text-[11px] uppercase tracking-[0.14em] text-white/45">
-            {current.label}{" "}
+            {currentLabel}{" "}
             <span className="hidden sm:inline">
               · {isConnected && address ? shortAddress(address) : "Wallet not connected"}
             </span>
