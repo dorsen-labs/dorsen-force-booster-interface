@@ -5,7 +5,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 export const metadata: Metadata = {
   title: "Booster Income — Dorsen Force",
   description:
-    "Track your single-tree 7 ID booster cycles, income and withdrawals inside Dorsen Force.",
+    "2×1 Matrix & Multi-Slot Booster Protocol on Polygon Amoy. Track positions, FIFO queues, cycle rewards and referral earnings.",
 };
 
 export default function BoosterIncomePage() {

@@ -6,14 +6,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Booster Income — Dorsen Force",
   description:
-    "Single-Tree 7 ID Recycle System. Track booster income, growth cycles and withdrawals inside Dorsen Force.",
+    "2×1 Matrix & Multi-Slot Booster Protocol. Join slots, track live positions, and claim cycle & referral rewards on-chain.",
   icons: {
     icon: "/brand/dorsen-force-logo.svg",
   },
   openGraph: {
     title: "Booster Income — Dorsen Force",
     description:
-      "Single-Tree 7 ID Recycle System. Track booster income, growth cycles and withdrawals inside Dorsen Force.",
+      "2×1 Matrix & Multi-Slot Booster Protocol. Join slots, track live positions, and claim cycle & referral rewards on-chain.",
     type: "website",
   },
 };

@@ -1,34 +1,52 @@
 "use client";
 
-import { DashboardView } from "@/components/booster/DashboardView";
-import { HistoryView } from "@/components/booster/HistoryView";
 import { HowItWorksModal } from "@/components/booster/HowItWorksModal";
-import { MemberDetailsModal } from "@/components/booster/MemberDetailsModal";
-import { NetworkView } from "@/components/booster/NetworkView";
-import { PositionDetailsModal } from "@/components/booster/PositionDetailsModal";
-import { PositionsView } from "@/components/booster/PositionsView";
-import { TransactionModal } from "@/components/booster/TransactionModal";
-import { WithdrawalsView } from "@/components/booster/WithdrawalsView";
+import { LiveClaimsView } from "@/components/booster/LiveClaimsView";
+import { LiveHistoryView } from "@/components/booster/LiveHistoryView";
+import { LiveMatrixView } from "@/components/booster/LiveMatrixView";
+import { LiveOverviewView } from "@/components/booster/LiveOverviewView";
+import { LiveSlotsView } from "@/components/booster/LiveSlotsView";
+import { OwnerAdminView } from "@/components/booster/OwnerAdminView";
+import { PositionInspectorModal } from "@/components/booster/PositionInspectorModal";
 import { MobileBottomNav, MobileSidebar, NAV_ITEMS, Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
-import { useToast } from "@/components/ui/Toast";
-import type { BoosterPosition, IncomeTransaction, TreeNodeData, ViewKey } from "@/lib/types";
+import { BOOSTER_ADDRESS, explorerAddressUrl } from "@/config/contracts";
+import { useBoosterOverview, useBoosterUser } from "@/hooks/useBoosterData";
+import type { ViewKey } from "@/lib/types";
+import { useAppKitAccount } from "@reown/appkit/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 export function BoosterApp() {
-  const { notify } = useToast();
+  const { address } = useAppKitAccount();
   const [view, setView] = useState<ViewKey>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [howItWorksOpen, setHowItWorksOpen] = useState(false);
-  const [position, setPosition] = useState<BoosterPosition | null>(null);
-  const [member, setMember] = useState<{ node: TreeNodeData; positionId: string } | null>(null);
-  const [transaction, setTransaction] = useState<IncomeTransaction | null>(null);
+  const [selectedSlotId, setSelectedSlotId] = useState<number>(1);
+  const [inspectPositionId, setInspectPositionId] = useState<bigint | null>(null);
+
+  const overview = useBoosterOverview();
+  const slots = overview.data?.slots ?? [];
+  const stats = overview.data?.stats;
+
+  const userQuery = useBoosterUser(slots);
+  const userSlots = userQuery.data?.userSlots ?? {};
+  const positionsBySlot = userQuery.data?.positionsBySlot ?? {};
+  const referralLevels = userQuery.data?.referralLevels ?? [];
+  const txHistory = userQuery.data?.txHistory ?? [];
+
+  const isOwner = Boolean(
+    address &&
+      stats?.owner &&
+      address.toLowerCase() === stats.owner.toLowerCase(),
+  );
 
   useEffect(() => {
     const applyHash = () => {
       const key = window.location.hash.replace("#", "");
-      if (NAV_ITEMS.some((item) => item.key === key)) setView(key as ViewKey);
+      if (key === "admin" || NAV_ITEMS.some((item) => item.key === key)) {
+        setView(key as ViewKey);
+      }
     };
     applyHash();
     window.addEventListener("hashchange", applyHash);
@@ -44,18 +62,22 @@ export function BoosterApp() {
     if (next !== view) window.history.replaceState(null, "", `#${next}`);
   };
 
-  const openTransaction = (next: IncomeTransaction) => {
-    setPosition(null);
-    setMember(null);
-    setTransaction(next);
-  };
-
   return (
     <div className="min-h-dvh">
-      <Sidebar active={view} onNavigate={navigate} onHowItWorks={() => setHowItWorksOpen(true)} />
+      <Sidebar
+        active={view}
+        isOwner={isOwner}
+        totalSlots={Number(stats?.totalSlots ?? 0n)}
+        totalPositions={Number(stats?.totalPositions ?? 0n)}
+        onNavigate={navigate}
+        onHowItWorks={() => setHowItWorksOpen(true)}
+      />
       <MobileSidebar
         open={mobileOpen}
         active={view}
+        isOwner={isOwner}
+        totalSlots={Number(stats?.totalSlots ?? 0n)}
+        totalPositions={Number(stats?.totalPositions ?? 0n)}
         onClose={() => setMobileOpen(false)}
         onNavigate={navigate}
         onHowItWorks={() => setHowItWorksOpen(true)}
@@ -74,61 +96,92 @@ export function BoosterApp() {
               transition={{ duration: 0.18, ease: "easeOut" }}
             >
               {view === "dashboard" && (
-                <DashboardView
+                <LiveOverviewView
+                  stats={stats}
+                  slots={slots}
+                  selectedSlotId={selectedSlotId}
+                  onSelectSlot={setSelectedSlotId}
+                  user={userQuery.data?.user}
+                  userSlots={userSlots}
+                  usdtBalance={userQuery.data?.usdtBalance ?? 0n}
+                  usdtAllowance={userQuery.data?.usdtAllowance ?? 0n}
+                  dorsenForceUser={userQuery.data?.dorsenForceUser}
+                  referralLevels={referralLevels}
+                  positionsBySlot={positionsBySlot}
+                  userAddress={address}
+                  loading={overview.isLoading}
                   onNavigate={navigate}
-                  onOpenPosition={setPosition}
-                  onOpenMember={(node, positionId) => setMember({ node, positionId })}
-                  onOpenTransaction={setTransaction}
+                  onInspectPosition={setInspectPositionId}
                   onHowItWorks={() => setHowItWorksOpen(true)}
                 />
               )}
               {view === "network" && (
-                <NetworkView
-                  onOpenPosition={setPosition}
-                  onOpenMember={(node, positionId) => setMember({ node, positionId })}
-                  onHowItWorks={() => setHowItWorksOpen(true)}
-                  onBack={() => navigate("dashboard")}
+                <LiveMatrixView
+                  slots={slots}
+                  selectedSlotId={selectedSlotId}
+                  onSelectSlot={setSelectedSlotId}
+                  userSlots={userSlots}
+                  userAddress={address}
+                  onInspectPosition={setInspectPositionId}
                 />
               )}
               {view === "positions" && (
-                <PositionsView
-                  onOpenPosition={setPosition}
+                <LiveSlotsView
+                  slots={slots}
+                  userSlots={userSlots}
+                  usdtBalance={userQuery.data?.usdtBalance ?? 0n}
+                  usdtAllowance={userQuery.data?.usdtAllowance ?? 0n}
+                  dorsenForceUser={userQuery.data?.dorsenForceUser}
+                  positionsBySlot={positionsBySlot}
+                  userAddress={address}
+                  onInspectPosition={setInspectPositionId}
                   onHowItWorks={() => setHowItWorksOpen(true)}
                 />
               )}
-              {view === "history" && <HistoryView onOpenTransaction={openTransaction} />}
-              {view === "withdrawals" && <WithdrawalsView />}
+              {view === "history" && (
+                <LiveHistoryView txHistory={txHistory} userAddress={address} />
+              )}
+              {view === "withdrawals" && (
+                <LiveClaimsView
+                  slots={slots}
+                  user={userQuery.data?.user}
+                  userSlots={userSlots}
+                  referralLevels={referralLevels}
+                  dorsenForceUser={userQuery.data?.dorsenForceUser}
+                  onInspectPosition={setInspectPositionId}
+                />
+              )}
+              {view === "admin" && isOwner && (
+                <OwnerAdminView stats={stats} slots={slots} />
+              )}
             </motion.div>
           </AnimatePresence>
 
-          <footer className="mt-8 flex flex-col gap-2 border-t border-white/10 pt-4 text-[10px] uppercase tracking-[0.1em] text-white/25 sm:flex-row sm:items-center sm:justify-between">
+          <footer className="mt-8 flex flex-col gap-2 border-t border-white/10 pt-4 text-[10px] uppercase tracking-[0.1em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-1.5">
-              <span className="h-1 w-1 rounded-full bg-cyan-400" />
-              Dorsen Force · Booster Income
+              <span className="h-1 w-1 rounded-full bg-[#00d5a0]" />
+              Dorsen Force · 2×1 Booster Protocol (Polygon Amoy)
             </p>
-            <p>Single-Tree 7 ID Recycle System · UI preview build</p>
+            <a
+              href={explorerAddressUrl(BOOSTER_ADDRESS)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-cyan-400/80 hover:text-cyan-300"
+            >
+              {BOOSTER_ADDRESS}
+            </a>
           </footer>
         </main>
       </div>
 
       <MobileBottomNav active={view} onNavigate={navigate} />
 
-      <PositionDetailsModal
-        position={position}
-        onClose={() => setPosition(null)}
-        onOpenTransaction={openTransaction}
-        onViewHistory={() => {
-          setPosition(null);
-          navigate("history");
-          notify("Opened your full income ledger.", "info");
-        }}
+      <PositionInspectorModal
+        positionId={inspectPositionId}
+        userAddress={address}
+        onClose={() => setInspectPositionId(null)}
+        onNavigatePosition={setInspectPositionId}
       />
-      <MemberDetailsModal
-        member={member?.node ?? null}
-        positionId={member?.positionId ?? "BI-1001"}
-        onClose={() => setMember(null)}
-      />
-      <TransactionModal transaction={transaction} onClose={() => setTransaction(null)} />
       <HowItWorksModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
     </div>
   );

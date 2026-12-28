@@ -1,21 +1,21 @@
 "use client";
 
 import { DorsenForceLogo } from "@/components/brand/DorsenForceLogo";
+import { explorerAddressUrl, BOOSTER_ADDRESS } from "@/config/contracts";
 import { cn } from "@/lib/utils";
 import type { ViewKey } from "@/lib/types";
 import {
-  ArrowUpRight,
   BookOpen,
-  Gem,
+  ExternalLink,
   History,
   Layers3,
   LayoutDashboard,
   Network,
+  Shield,
   WalletCards,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Fragment } from "react";
 
 export interface NavItem {
   key: ViewKey;
@@ -26,28 +26,42 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { key: "dashboard", label: "Booster Income", shortLabel: "Booster", icon: LayoutDashboard },
-  { key: "network", label: "Tree Network", shortLabel: "Network", icon: Network, badge: "7" },
-  { key: "positions", label: "My Booster Positions", shortLabel: "Positions", icon: Layers3 },
-  { key: "history", label: "Income History", shortLabel: "History", icon: History },
-  { key: "withdrawals", label: "Withdrawals", shortLabel: "Withdraw", icon: WalletCards },
+  { key: "dashboard", label: "Overview", shortLabel: "Home", icon: LayoutDashboard },
+  { key: "network", label: "2×1 Matrix", shortLabel: "Matrix", icon: Network, badge: "2×1" },
+  { key: "positions", label: "Slots & Positions", shortLabel: "Slots", icon: Layers3 },
+  { key: "history", label: "TX History", shortLabel: "History", icon: History },
+  { key: "withdrawals", label: "Claim Rewards", shortLabel: "Claims", icon: WalletCards },
 ];
 
-const DIAMOND_AUTOPOOL_URL = "https://dorsenforce.com/dashboard/daimond";
+const ADMIN_ITEM: NavItem = {
+  key: "admin",
+  label: "Owner Admin",
+  shortLabel: "Admin",
+  icon: Shield,
+  badge: "Owner",
+};
 
 function SidebarContent({
   active,
+  isOwner = false,
+  totalSlots = 0,
+  totalPositions = 0,
   onNavigate,
   onHowItWorks,
   onClose,
   mobile = false,
 }: {
   active: ViewKey;
+  isOwner?: boolean;
+  totalSlots?: number;
+  totalPositions?: number;
   onNavigate: (view: ViewKey) => void;
   onHowItWorks: () => void;
   onClose?: () => void;
   mobile?: boolean;
 }) {
+  const items = isOwner ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
+
   return (
     <div className="flex h-full flex-col">
       <div className="relative mt-3 flex shrink-0 items-start justify-center pb-8">
@@ -67,47 +81,33 @@ function SidebarContent({
       </div>
 
       <nav className="space-y-2.5" aria-label="Booster Income">
-        {NAV_ITEMS.map((item, index) => {
+        {items.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.key;
           return (
-            <Fragment key={item.key}>
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate(item.key);
-                  onClose?.();
-                }}
-                className={cn("df-nav-link w-full text-left", isActive && "df-nav-link-active")}
-                aria-current={isActive ? "page" : undefined}
-              >
-                <Icon className="h-5 w-5 shrink-0" strokeWidth={1.8} />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {item.badge && (
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px] font-bold leading-none",
-                      isActive ? "bg-white/20 text-white" : "bg-white/[0.07] text-white/55",
-                    )}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-
-              {/* {index === 0 && (
-                <a
-                  href={DIAMOND_AUTOPOOL_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="df-nav-link group"
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => {
+                onNavigate(item.key);
+                onClose?.();
+              }}
+              className={cn("df-nav-link w-full text-left", isActive && "df-nav-link-active")}
+              aria-current={isActive ? "page" : undefined}
+            >
+              <Icon className="h-5 w-5 shrink-0" strokeWidth={1.8} />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.badge && (
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[10px] font-bold leading-none",
+                    isActive ? "bg-white/20 text-white" : "bg-white/[0.07] text-white/60",
+                  )}
                 >
-                  <Gem className="h-5 w-5 shrink-0" strokeWidth={1.8} />
-                  <span className="min-w-0 flex-1 truncate">Diamond Autopool</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/45 transition group-hover:text-white" />
-                </a>
-              )} */}
-            </Fragment>
+                  {item.badge}
+                </span>
+              )}
+            </button>
           );
         })}
 
@@ -125,36 +125,31 @@ function SidebarContent({
       </nav>
 
       <div className="mt-8">
-        <button
-          type="button"
-          onClick={() => {
-            onNavigate("network");
-            onClose?.();
-          }}
-          className="w-full rounded-3xl border border-purple-700/60 bg-black p-4 text-left shadow-[0_0_30px_rgba(123,25,216,0.16)] transition hover:border-cyan-400/50"
+        <a
+          href={explorerAddressUrl(BOOSTER_ADDRESS)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full rounded-3xl border border-purple-700/60 bg-black p-4 text-left shadow-[0_0_30px_rgba(123,25,216,0.16)] transition hover:border-cyan-400/50"
         >
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/30">Booster income</p>
-          <h3 className="mt-1 text-xl font-bold leading-tight text-cyan-400">Cycle status</h3>
-          <div className="mt-2 space-y-1 text-[14px] leading-snug">
-            <p className="text-white">Cycle 04 · 5 of 7 IDs</p>
-            <p className="text-white/40">Next auto-recycle in 2d 14h</p>
+          <div className="flex items-center justify-between">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/35">
+              Live contract
+            </p>
+            <ExternalLink className="h-3.5 w-3.5 text-white/40" />
           </div>
-          <div className="mt-3 flex gap-1" aria-hidden>
-            {Array.from({ length: 7 }).map((_, index) => (
-              <span
-                key={index}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full",
-                  index < 5 ? "df-pill-active" : "bg-white/10",
-                )}
-              />
-            ))}
+          <h3 className="mt-1 text-xl font-bold leading-tight text-cyan-400">Polygon Amoy</h3>
+          <div className="mt-2 space-y-1 text-[13px] leading-snug">
+            <p className="text-white tabular">
+              {totalSlots} Slot{totalSlots === 1 ? "" : "s"} · {totalPositions} Position
+              {totalPositions === 1 ? "" : "s"}
+            </p>
+            <p className="font-mono text-[11px] text-white/40">0xb00f…13a0</p>
           </div>
-          <p className="mt-2.5 flex items-center gap-1.5 text-[12px] uppercase tracking-[0.12em] text-white/35">
-            <span className="h-1 w-1 rounded-full bg-[#00d5a0]" />
-            UI preview · demo data
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#8cffe1]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#00d5a0]" />
+            Verified on PolygonScan
           </p>
-        </button>
+        </a>
       </div>
     </div>
   );
@@ -162,16 +157,29 @@ function SidebarContent({
 
 export function Sidebar({
   active,
+  isOwner,
+  totalSlots,
+  totalPositions,
   onNavigate,
   onHowItWorks,
 }: {
   active: ViewKey;
+  isOwner?: boolean;
+  totalSlots?: number;
+  totalPositions?: number;
   onNavigate: (view: ViewKey) => void;
   onHowItWorks: () => void;
 }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col overflow-y-auto border-r border-[#311745] bg-black p-5 lg:flex">
-      <SidebarContent active={active} onNavigate={onNavigate} onHowItWorks={onHowItWorks} />
+      <SidebarContent
+        active={active}
+        isOwner={isOwner}
+        totalSlots={totalSlots}
+        totalPositions={totalPositions}
+        onNavigate={onNavigate}
+        onHowItWorks={onHowItWorks}
+      />
     </aside>
   );
 }
@@ -179,12 +187,18 @@ export function Sidebar({
 export function MobileSidebar({
   open,
   active,
+  isOwner,
+  totalSlots,
+  totalPositions,
   onClose,
   onNavigate,
   onHowItWorks,
 }: {
   open: boolean;
   active: ViewKey;
+  isOwner?: boolean;
+  totalSlots?: number;
+  totalPositions?: number;
   onClose: () => void;
   onNavigate: (view: ViewKey) => void;
   onHowItWorks: () => void;
@@ -213,6 +227,9 @@ export function MobileSidebar({
           >
             <SidebarContent
               active={active}
+              isOwner={isOwner}
+              totalSlots={totalSlots}
+              totalPositions={totalPositions}
               onNavigate={onNavigate}
               onHowItWorks={onHowItWorks}
               onClose={onClose}
