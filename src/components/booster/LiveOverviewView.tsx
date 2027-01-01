@@ -84,7 +84,7 @@ export function LiveOverviewView({
   const { data: treeData, isLoading: treeLoading } = usePositionTree(focusPositionId);
 
   const totalCycleClaimable = Object.values(userSlots).reduce(
-    (sum, s) => (s.canClaim ? sum + s.claimReward : sum),
+    (sum, s) => (s.canClaim ? (sum + s.claimReward) * (s.totalCyclesCompleted - s.claimedCycleCount) : sum),
     0n,
   );
   const totalRefClaimable = referralLevels.reduce((sum, l) => sum + l.claimable, 0n);

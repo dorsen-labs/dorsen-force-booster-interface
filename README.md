@@ -25,6 +25,8 @@ bun dev
 
 Open <http://localhost:3000> — the root redirects to `/booster-income`.
 
+For contract functions, referral rules, reward math and the full testing walkthrough, see [`DOCS.md`](./DOCS.md).
+
 Production build:
 
 ```bash

@@ -30,7 +30,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "network", label: "2×1 Matrix", shortLabel: "Matrix", icon: Network, badge: "2×1" },
   { key: "positions", label: "Slots & Positions", shortLabel: "Slots", icon: Layers3 },
   { key: "history", label: "TX History", shortLabel: "History", icon: History },
-  { key: "withdrawals", label: "Claim Rewards", shortLabel: "Claims", icon: WalletCards },
+  { key: "withdrawals", label: "My Rewards", shortLabel: "Claims", icon: WalletCards },
 ];
 
 const ADMIN_ITEM: NavItem = {

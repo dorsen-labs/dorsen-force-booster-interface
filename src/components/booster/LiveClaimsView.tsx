@@ -59,7 +59,7 @@ export function LiveClaimsView({
   const [dfAddCount, setDfAddCount] = useState("2");
 
   const totalCycleClaimable = Object.values(userSlots).reduce(
-    (sum, s) => (s.canClaim ? sum + s.claimReward : sum),
+    (sum, s) => (s.canClaim ? (sum + s.claimReward) * (s.totalCyclesCompleted - s.claimedCycleCount) : sum),
     0n,
   );
   const totalRefClaimable = referralLevels.reduce((sum, l) => sum + l.claimable, 0n);
@@ -153,7 +153,7 @@ export function LiveClaimsView({
                           Slot #{slot.id} · {slot.name.trim()}
                         </p>
                         <p className="mt-1 font-display text-2xl font-bold text-white tabular">
-                          {canClaim ? formatUsdt(us.claimReward) : "0.00"}{" "}
+                          {canClaim ? formatUsdt((us.claimReward) * (us.totalCyclesCompleted - us.claimedCycleCount)) : "0.00"}{" "}
                           <span className="text-xs text-white/40">USDT claimable</span>
                         </p>
                       </div>
