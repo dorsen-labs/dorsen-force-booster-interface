@@ -125,7 +125,7 @@ export function LiveOverviewView({
               className="btn btn-primary h-11 px-5 text-[15px]"
             >
               <Coins className="h-4 w-4" />
-              Claim Rewards
+              My Rewards
               {totalClaimable > 0n && (
                 <span className="rounded-full bg-[#191002]/20 px-2 py-0.5 text-[11px] font-bold">
                   {formatUsdtCompact(totalClaimable)}

@@ -39,6 +39,7 @@ export function LiveClaimsView({
   user,
   userSlots,
   referralLevels,
+  referralLevelsBySlot,
   dorsenForceUser,
   onInspectPosition,
 }: {
@@ -46,6 +47,7 @@ export function LiveClaimsView({
   user?: UserGlobalData;
   userSlots: Record<number, UserSlotData>;
   referralLevels: ReferralLevelData[];
+  referralLevelsBySlot: Record<number, ReferralLevelData[]>;
   dorsenForceUser?: DorsenForceUserData;
   onInspectPosition: (id: bigint) => void;
 }) {
@@ -53,10 +55,20 @@ export function LiveClaimsView({
   const { address, isConnected } = useAppKitAccount();
   const actions = useBoosterActions();
   const isBusy = actions.pendingAction !== null;
+  const [refSlotId, setRefSlotId] = useState<number | null>(null);
 
   // Testnet DorsenForceDummy helper state
   const [dfReferrer, setDfReferrer] = useState("");
   const [dfAddCount, setDfAddCount] = useState("2");
+
+  const referralSlots = slots.filter(
+    (slot) => slot.isReferralRewardProvide && slot.referralRewardPercentages.length > 0,
+  );
+  const activeRefSlot =
+    slots.find((slot) => slot.id === refSlotId) ?? referralSlots[0] ?? slots[0] ?? null;
+  const activeReferralLevels = activeRefSlot
+    ? (referralLevelsBySlot[activeRefSlot.id] ?? [])
+    : [];
 
   const totalCycleClaimable = Object.values(userSlots).reduce(
     (sum, s) => (s.canClaim ? (sum + s.claimReward) * (s.totalCyclesCompleted - s.claimedCycleCount) : sum),
@@ -233,87 +245,156 @@ export function LiveClaimsView({
               subtitle="20% treasury fee applies when claiming referral rewards (net payout = 80%)"
             />
 
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[740px] text-left text-[13px]">
-                <thead className="border-b border-white/10 text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
-                  <tr>
-                    <th className="py-2.5 pr-3">Level</th>
-                    <th className="py-2.5 px-3">Share / Req.</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-3">Claimable</th>
-                    <th className="py-2.5 px-3">Net (80%)</th>
-                    <th className="py-2.5 px-3">Claimed</th>
-                    <th className="py-2.5 px-3">Missed</th>
-                    <th className="py-2.5 px-3">Last Claim</th>
-                    <th className="py-2.5 pl-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {referralLevels.map((lvl) => {
-                    const fee = (lvl.claimable * REFERRAL_CLAIM_FEE_BPS) / BPS_DENOMINATOR;
-                    const net = lvl.claimable - fee;
-                    const canClaim = lvl.claimable > 0n;
+            {slots.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">
+                  Select Slot:
+                </span>
+                {slots.map((slot) => {
+                  const active = activeRefSlot?.id === slot.id;
+                  const enabled =
+                    slot.isReferralRewardProvide && slot.referralRewardPercentages.length > 0;
+                  return (
+                    <button
+                      key={slot.id}
+                      type="button"
+                      onClick={() => setRefSlotId(slot.id)}
+                      aria-pressed={active}
+                      className={cn(
+                        "flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition",
+                        active
+                          ? "df-pill-active border-[#ffe58f]/80 text-[#191002]"
+                          : "border-white/15 bg-[#0c0a18]/90 text-white/75 hover:border-[#f5c852]/55 hover:text-white",
+                      )}
+                    >
+                      <Layers3 className="h-3.5 w-3.5" />
+                      <span>
+                        #{slot.id} {slot.name.trim()}
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[10px] tabular",
+                          active
+                            ? "bg-[#191002]/20 text-[#191002]"
+                            : "bg-white/[0.08] text-white/75",
+                        )}
+                      >
+                        {enabled ? `${slot.referralRewardPercentages.length} levels` : "No referral"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-                    return (
-                      <tr key={lvl.level} className="hover:bg-white/[0.02]">
-                        <td className="py-3 pr-3 font-bold text-white">Level {lvl.level}</td>
-                        <td className="py-3 px-3 text-white/65">
-                          {lvl.percent > 0
-                            ? `${bpsToPercent(lvl.percent)} · ${lvl.requiredDirect}d`
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-3">
-                          {lvl.isOpen ? (
-                            <span className="badge badge-green">
-                              <CheckCircle2 className="h-3 w-3" />
-                              Open
-                            </span>
-                          ) : (
-                            <span className="badge badge-violet">
-                              <Lock className="h-3 w-3" />
-                              Locked
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-3 font-bold text-cyan-300 tabular">
-                          {formatUsdt(lvl.claimable)} USDT
-                        </td>
-                        <td className="py-3 px-3 font-bold text-[#00d5a0] tabular">
-                          {formatUsdt(net)} USDT
-                        </td>
-                        <td className="py-3 px-3 text-white/75 tabular">
-                          {formatUsdt(lvl.claimed)}
-                        </td>
-                        <td className="py-3 px-3 text-red-300/80 tabular">
-                          {formatUsdt(lvl.missed)}
-                        </td>
-                        <td className="py-3 px-3 text-[11px] text-white/45">
-                          {formatTimestamp(lvl.lastClaimTime)}
-                        </td>
-                        <td className="py-3 pl-3 text-right">
-                          <button
-                            type="button"
-                            disabled={!canClaim || isBusy}
-                            onClick={() => actions.claimReferralReward(lvl.level)}
-                            className={cn(
-                              "btn h-8 px-3 text-xs",
-                              canClaim ? "btn-primary" : "btn-outline opacity-40",
-                            )}
-                          >
-                            {actions.pendingAction === `claim-ref-${lvl.level}` ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {activeRefSlot && activeReferralLevels.length > 0 && (
+              <p className="mt-3 text-[11px] text-white/45">
+                Slot #{activeRefSlot.id} {activeRefSlot.name.trim()} · Referral Pool{" "}
+                <span className="font-bold text-[#e5d6ff]">
+                  {formatUsdt(activeRefSlot.referralRewardProvideFee)} USDT
+                </span>{" "}
+                per join · {activeReferralLevels.length} levels
+              </p>
+            )}
+
+            {activeRefSlot && activeReferralLevels.length > 0 ? (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[740px] text-left text-[13px]">
+                  <thead className="border-b border-white/10 text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
+                    <tr>
+                      <th className="py-2.5 pr-3">Level</th>
+                      <th className="py-2.5 px-3">Share / Req.</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-3">Claimable</th>
+                      <th className="py-2.5 px-3">Net (80%)</th>
+                      <th className="py-2.5 px-3">Claimed</th>
+                      <th className="py-2.5 px-3">Missed</th>
+                      <th className="py-2.5 px-3">Last Claim</th>
+                      <th className="py-2.5 pl-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {activeReferralLevels.map((lvl) => {
+                      const fee = (lvl.claimable * REFERRAL_CLAIM_FEE_BPS) / BPS_DENOMINATOR;
+                      const net = lvl.claimable - fee;
+                      const canClaim = lvl.claimable > 0n;
+
+                      return (
+                        <tr key={lvl.level} className="hover:bg-white/[0.02]">
+                          <td className="py-3 pr-3 font-bold text-white">Level {lvl.level}</td>
+                          <td className="py-3 px-3 text-white/65">
+                            {lvl.percent > 0
+                              ? `${bpsToPercent(lvl.percent)} · ${lvl.requiredDirect}d`
+                              : "—"}
+                          </td>
+                          <td className="py-3 px-3">
+                            {lvl.isOpen ? (
+                              <span className="badge badge-green">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Open
+                              </span>
                             ) : (
-                              <Sparkles className="h-3.5 w-3.5" />
+                              <span className="badge badge-violet">
+                                <Lock className="h-3 w-3" />
+                                Locked
+                              </span>
                             )}
-                            Claim
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          </td>
+                          <td className="py-3 px-3 font-bold text-cyan-300 tabular">
+                            {formatUsdt(lvl.claimable)} USDT
+                          </td>
+                          <td className="py-3 px-3 font-bold text-[#00d5a0] tabular">
+                            {formatUsdt(net)} USDT
+                          </td>
+                          <td className="py-3 px-3 text-white tabular">
+                            {formatUsdt(lvl.claimed)}
+                          </td>
+                          <td className="py-3 px-3 text-red-500 tabular">
+                            {formatUsdt(lvl.missed)}
+                          </td>
+                          <td className="py-3 px-3 text-[11px] text-white/60">
+                            {formatTimestamp(lvl.lastClaimTime)}
+                          </td>
+                          <td className="py-3 pl-3 text-right">
+                            <button
+                              type="button"
+                              disabled={!canClaim || isBusy}
+                              onClick={() => actions.claimReferralReward(lvl.level)}
+                              className={cn(
+                                "btn h-8 px-3 text-xs",
+                                canClaim ? "btn-primary" : "btn-outline opacity-40",
+                              )}
+                            >
+                              {actions.pendingAction === `claim-ref-${lvl.level}` ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Sparkles className="h-3.5 w-3.5" />
+                              )}
+                              Claim
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="mt-4 flex min-h-[150px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-[#0b0918]/60 px-4 py-8 text-center">
+                <Lock className="h-6 w-6 text-white/30" />
+                <p className="text-sm font-bold text-white/75">
+                  Referral rewards are not enabled for Slot #{activeRefSlot?.id ?? "—"}
+                  {activeRefSlot ? ` (${activeRefSlot.name.trim()})` : ""}
+                </p>
+                <p className="max-w-md text-[12px] text-white/45">
+                  {referralSlots.length > 0
+                    ? `Select ${referralSlots
+                      .map((slot) => `Slot #${slot.id} ${slot.name.trim()}`)
+                      .join(" or ")} above to view its level-wise referral table.`
+                    : "No slot currently has referral rewards enabled."}
+                </p>
+              </div>
+            )}
           </section>
 
           {/* 3. Testnet DorsenForceDummy Helper */}

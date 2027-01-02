@@ -186,6 +186,7 @@ export function useBoosterUser(slots: SlotData[]) {
       usdtAllowance: bigint;
       dorsenForceUser: DorsenForceUserData;
       referralLevels: ReferralLevelData[];
+      referralLevelsBySlot: Record<number, ReferralLevelData[]>;
       positionsBySlot: Record<number, PositionData[]>;
       txHistory: TxHistoryData[];
     }> => {
@@ -321,7 +322,8 @@ export function useBoosterUser(slots: SlotData[]) {
         }),
       );
 
-      // Determine referral slot config (use first slot that provides referral rewards, max 10 levels)
+      // Referral reward totals are tracked per user + level on-chain, while the
+      // level config (share %, required directs, open/locked) is per slot.
       const refSlot = slots.find(
         (s) => s.isReferralRewardProvide && s.referralRewardPercentages.length > 0,
       );
@@ -330,9 +332,9 @@ export function useBoosterUser(slots: SlotData[]) {
         ...slots.map((s) => s.referralRewardPercentages.length),
       );
 
-      const referralLevels: ReferralLevelData[] = await Promise.all(
+      const referralLevelBase = await Promise.all(
         Array.from({ length: maxLevel }, (_, idx) => idx + 1).map(async (level) => {
-          const [rewardInfo, downlineCount, isOpen] = await Promise.all([
+          const [rewardInfo, downlineCount] = await Promise.all([
             client.readContract({
               address: BOOSTER_ADDRESS,
               abi: DORSEN_FORCE_BOOSTER_ABI,
@@ -345,31 +347,83 @@ export function useBoosterUser(slots: SlotData[]) {
               functionName: "getDownlineReferralCountAtLevel",
               args: [userAddress, level],
             }),
-            refSlot
-              ? client.readContract({
-                  address: BOOSTER_ADDRESS,
-                  abi: DORSEN_FORCE_BOOSTER_ABI,
-                  functionName: "isLevelOpen",
-                  args: [userAddress, BigInt(refSlot.id), level],
-                })
-              : Promise.resolve(false),
           ]);
+          return { level, rewardInfo, downlineCount };
+        }),
+      );
 
-          const cfg = refSlot?.referralRewardPercentages[level - 1];
+      const openStatusBySlot = await Promise.all(
+        slots.map(async (slot) => {
+          const levelCount = slot.isReferralRewardProvide
+            ? slot.referralRewardPercentages.length
+            : 0;
+          if (levelCount === 0) {
+            return { slotId: slot.id, open: {} as Record<number, boolean> };
+          }
+          const entries = await Promise.all(
+            Array.from({ length: levelCount }, (_, idx) => idx + 1).map(async (level) => {
+              const isOpen = await client.readContract({
+                address: BOOSTER_ADDRESS,
+                abi: DORSEN_FORCE_BOOSTER_ABI,
+                functionName: "isLevelOpen",
+                args: [userAddress, BigInt(slot.id), level],
+              });
+              return [level, isOpen] as const;
+            }),
+          );
           return {
-            level,
-            total: rewardInfo.total,
-            claimable: rewardInfo.claimable,
-            claimed: rewardInfo.claimed,
-            missed: rewardInfo.missed,
-            lastClaimTime: rewardInfo.lastClaimTime,
-            percent: cfg?.percent ?? 0,
-            requiredDirect: cfg?.requiredDirect ?? 0,
-            isOpen,
-            downlineCount,
+            slotId: slot.id,
+            open: Object.fromEntries(entries) as Record<number, boolean>,
           };
         }),
       );
+      const openBySlot = new Map(openStatusBySlot.map((entry) => [entry.slotId, entry.open]));
+
+      const referralLevelsBySlot: Record<number, ReferralLevelData[]> = {};
+      for (const slot of slots) {
+        const config = slot.isReferralRewardProvide ? slot.referralRewardPercentages : [];
+        const openMap = openBySlot.get(slot.id) ?? {};
+        referralLevelsBySlot[slot.id] = config.map((cfg, idx) => {
+          const level = idx + 1;
+          const base = referralLevelBase[level - 1];
+          return {
+            level,
+            total: base.rewardInfo.total,
+            claimable: base.rewardInfo.claimable,
+            claimed: base.rewardInfo.claimed,
+            missed: base.rewardInfo.missed,
+            lastClaimTime: base.rewardInfo.lastClaimTime,
+            percent: cfg.percent,
+            requiredDirect: cfg.requiredDirect,
+            isOpen: openMap[level] ?? false,
+            downlineCount: base.downlineCount,
+          };
+        });
+      }
+
+      // Global level list (used by summary KPIs / overview) based on the first
+      // referral-enabled slot config, same behaviour as before.
+      const refSlotOpenMap = refSlot ? openBySlot.get(refSlot.id) ?? {} : {};
+      const referralLevels: ReferralLevelData[] = referralLevelBase.map((base) => {
+        const cfg = refSlot?.referralRewardPercentages[base.level - 1];
+        const isOpen = refSlot
+          ? base.level <= refSlot.referralRewardPercentages.length
+            ? refSlotOpenMap[base.level] ?? false
+            : false
+          : false;
+        return {
+          level: base.level,
+          total: base.rewardInfo.total,
+          claimable: base.rewardInfo.claimable,
+          claimed: base.rewardInfo.claimed,
+          missed: base.rewardInfo.missed,
+          lastClaimTime: base.rewardInfo.lastClaimTime,
+          percent: cfg?.percent ?? 0,
+          requiredDirect: cfg?.requiredDirect ?? 0,
+          isOpen,
+          downlineCount: base.downlineCount,
+        };
+      });
 
       let txHistory: TxHistoryData[] = [];
       if (txLen > 0n) {
@@ -402,6 +456,7 @@ export function useBoosterUser(slots: SlotData[]) {
         usdtAllowance,
         dorsenForceUser,
         referralLevels,
+        referralLevelsBySlot,
         positionsBySlot,
         txHistory,
       };

@@ -15,6 +15,7 @@ import { useBoosterOverview, useBoosterUser } from "@/hooks/useBoosterData";
 import type { ViewKey } from "@/lib/types";
 import { useAppKitAccount } from "@reown/appkit/react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function BoosterApp() {
@@ -32,12 +33,13 @@ export function BoosterApp() {
   const userSlots = userQuery.data?.userSlots ?? {};
   const positionsBySlot = userQuery.data?.positionsBySlot ?? {};
   const referralLevels = userQuery.data?.referralLevels ?? [];
+  const referralLevelsBySlot = userQuery.data?.referralLevelsBySlot ?? {};
   const txHistory = userQuery.data?.txHistory ?? [];
 
   const isOwner = Boolean(
     address &&
-      stats?.owner &&
-      address.toLowerCase() === stats.owner.toLowerCase(),
+    stats?.owner &&
+    address.toLowerCase() === stats.owner.toLowerCase(),
   );
 
   useEffect(() => {
@@ -150,6 +152,7 @@ export function BoosterApp() {
                   user={userQuery.data?.user}
                   userSlots={userSlots}
                   referralLevels={referralLevels}
+                  referralLevelsBySlot={referralLevelsBySlot}
                   dorsenForceUser={userQuery.data?.dorsenForceUser}
                   onInspectPosition={setInspectPositionId}
                 />
@@ -172,9 +175,10 @@ export function BoosterApp() {
               href={explorerAddressUrl(BOOSTER_ADDRESS)}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-[#ffe58f]/85 hover:text-[#ffe58f]"
+              className="inline-flex items-center gap-2 rounded-md border border-[#f5c852]/30 bg-[#f5c852]/10 px-3 py-2 font-semibold text-[#ffe58f] transition-all hover:border-[#f5c852]/60 hover:bg-[#f5c852]/20"
             >
-              {BOOSTER_ADDRESS}
+              <span>Dorsen Contract Address</span>
+              <ExternalLink size={12} />
             </a>
           </footer>
         </main>
